@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171916">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RECOMP">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>RECOMP. | 12-week tracker</title>
+<style>
+:root{--bg:#f5f1ed;--ink:#242620;--muted:#77776f;--panel:#fffdfa;--dark:#191c18;--dark2:#292e28;--pink:#d9a99b;--pink2:#f1ddd5;--line:#e8e0d9;--green:#657b65;--radius:20px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit}button{cursor:pointer}.app{max-width:760px;margin:auto;padding:0 16px}
+header{background:var(--dark);color:white;margin:0 -16px 18px;padding:calc(18px + env(safe-area-inset-top)) 20px 22px;border-radius:0 0 26px 26px}
+.topline{display:flex;align-items:center;justify-content:space-between}.brand{font-weight:900;letter-spacing:3px;color:#efc9bd;font-size:19px}.weekpill{font-size:11px;border:1px solid #697066;border-radius:99px;padding:7px 10px;color:#f2d5cb}
+h1{font-size:29px;line-height:1.08;margin:22px 0 7px;letter-spacing:-.7px}header p{margin:0;color:#c7c9c1;font-size:13px}.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:20px}.stat{background:var(--dark2);border-radius:14px;padding:12px}.stat strong{display:block;color:#efc9bd;font-size:21px}.stat span{font-size:10px;color:#c7c9c1}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 18px;background:#eae3dc;border-radius:14px;padding:5px;position:sticky;top:0;z-index:5}
+nav button{border:0;background:transparent;padding:10px 3px;border-radius:10px;color:#696961;font-size:11px;font-weight:700}nav button.active{background:var(--panel);color:var(--ink);box-shadow:0 2px 8px #0000000c}
+.view{display:none}.view.active{display:block}.section-head{display:flex;justify-content:space-between;align-items:end;margin:10px 0 13px}.eyebrow{font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);font-weight:800}.section-head h2{margin:4px 0 0;font-size:22px;letter-spacing:-.5px}.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}.darkcard{background:var(--dark);color:white;border:0}.muted{color:var(--muted)}.darkcard .muted{color:#c5c8bf}
+.progressline{height:8px;border-radius:99px;background:#e7dfd8;overflow:hidden;margin:10px 0 7px}.progressline i{display:block;height:100%;background:var(--pink);border-radius:99px;width:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.btn{border:0;border-radius:12px;background:var(--dark);color:white;padding:12px 15px;font-weight:750;font-size:13px}.btn.soft{background:var(--pink2);color:#573e36}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.small{padding:8px 11px;font-size:11px}
+select,.field{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink);min-width:0;width:100%}
+.workout-list{display:grid;gap:10px}.exercise{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}.exercise h3{font-size:15px;margin:0 0 4px}.exercise .target{font-size:11px;color:var(--muted)}.last{font-size:11px;color:var(--green);margin:8px 0}.setgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}.setbox label{font-size:10px;color:var(--muted);display:block;margin:0 0 4px}.setbox input{width:100%;padding:9px 5px;border:1px solid var(--line);border-radius:9px;font-size:12px;background:#fff}.exercise-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.donecheck{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}.donecheck input{accent-color:var(--green);width:17px;height:17px}
+.weekselect{width:auto;min-width:112px;font-weight:700}.workout-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}.workout-tab{border:1px solid var(--line);border-radius:13px;background:var(--panel);padding:12px;text-align:left}.workout-tab.active{border-color:#c58f80;background:#f7eae5}.workout-tab b{display:block;font-size:12px}.workout-tab span{font-size:10px;color:var(--muted)}
+.fields{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.fields label,.fieldlabel{font-size:11px;color:var(--muted);display:block}.fields input{margin-top:5px}.checkin-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.photo{border:1px dashed #cbbdb2;border-radius:12px;padding:14px;text-align:center;font-size:12px;color:var(--muted)}.photo input{width:100%;font-size:10px;margin-top:8px}.photo img{max-width:100%;max-height:170px;object-fit:contain;border-radius:8px;margin-top:8px}
+.targetrow{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.targetrow:last-child{border:0}.targetrow strong{font-size:14px}.targetrow input{width:95px;text-align:right}.note{font-size:11px;color:var(--muted);line-height:1.5}
+footer{text-align:center;color:#99958e;font-size:10px;padding:18px 0 6px}
+@media(min-width:600px){.app{padding:0 24px}header{margin-left:-24px;margin-right:-24px;padding-left:28px;padding-right:28px}.setgrid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="topline"><div class="brand">RECOMP.</div><div class="weekpill" id="headerWeek">WEEK 1 / 12</div></div>
+ <h1>Build the shelf.<br>Shape the waist.</h1>
+ <p>12 weeks of consistency. Strength first. 🍑</p>
+ <div class="hero-stats">
+  <div class="stat"><strong id="sessionCount">0/4</strong><span>SESSIONS THIS WEEK</span></div>
+  <div class="stat"><strong id="weekCount">1</strong><span>OF 12 WEEKS</span></div>
+  <div class="stat"><strong id="exerciseCount">0</strong><span>SETS LOGGED</span></div>
+ </div>
+</header>
+<nav>
+ <button class="active" data-view="home">HOME</button><button data-view="train">TRAIN</button><button data-view="progress">PROGRESS</button><button data-view="settings">TARGETS</button>
+</nav>
+<section class="view active" id="home">
+ <div class="section-head"><div><div class="eyebrow">Your journey</div><h2>This week's focus</h2></div><select id="homeWeek" class="weekselect"></select></div>
+ <div class="card">
+  <div class="row"><b>Weekly training</b><span class="muted" id="sessionText">0 of 4 complete</span></div>
+  <div class="progressline"><i id="weekProgress"></i></div>
+  <div class="note">Tick off each workout when you've completed it. Your progress is saved on this device.</div>
+ </div>
+ <div class="section-head"><div><div class="eyebrow">The programme</div><h2>Your four sessions</h2></div></div>
+ <div id="homeWorkouts"></div>
+ <div class="card darkcard"><div class="eyebrow" style="color:#efc9bd">The mission</div><h2 style="margin:7px 0">Build the shelf. Shape the waist.</h2><p class="muted" style="font-size:12px;line-height:1.6;margin:0">Develop your glutes, build a strong back and keep getting stronger. Focus on good reps, steady progression and recovery.</p></div>
+</section>
+<section class="view" id="train">
+ <div class="section-head"><div><div class="eyebrow">Log your working sets</div><h2>Training diary</h2></div><select id="trainWeek" class="weekselect"></select></div>
+ <div class="workout-tabs" id="workoutTabs"></div>
+ <div class="card" style="padding:13px"><div class="row"><div><b id="workoutTitle">LOWER A</b><div class="note" id="workoutSub">Glute projection & strength</div></div><span class="eyebrow" id="workoutDone">0/5 done</span></div></div>
+ <div class="workout-list" id="exerciseList"></div>
+ <p class="note">Enter the weight in kg and reps completed for each set. Example: 40kg and 10, 10, 9 reps. Your entries save automatically.</p>
+</section>
+<section class="view" id="progress">
+ <div class="section-head"><div><div class="eyebrow">Beyond the scales</div><h2>Progress check-ins</h2></div></div>
+ <div class="card"><p class="note" style="margin-top:0">Record your measurements at the start, then at weeks 4, 8 and 12. Measurements are optional – use what feels useful to you.</p><div class="row"><b>Check-in week</b><select id="checkWeek" class="weekselect"><option value="1">Week 1</option><option value="4">Week 4</option><option value="8">Week 8</option><option value="12">Week 12</option></select></div></div>
+ <div class="card"><div class="fields">
+  <label>Weight (kg)<input class="field" id="weight" type="number" step=".1" placeholder="e.g. 68.5"></label>
+  <label>Waist (cm)<input class="field" id="waist" type="number" step=".1" placeholder="cm"></label>
+  <label>Hips / glutes (cm)<input class="field" id="hips" type="number" step=".1" placeholder="cm"></label>
+  <label>Thigh (cm)<input class="field" id="thigh" type="number" step=".1" placeholder="cm"></label>
+ </div><button class="btn" style="width:100%;margin-top:13px" id="saveCheckin">Save check-in</button><div id="checkSaved" class="note" style="margin-top:8px"></div></div>
+ <div class="card"><b>Progress photos</b><p class="note">Choose a photo for this check-in. Photos stay in this browser on this device; they are not uploaded anywhere.</p><div class="checkin-grid">
+  <div class="photo">Front view<input type="file" accept="image/*" id="photoFront"><div id="frontPreview"></div></div>
+  <div class="photo">Side view<input type="file" accept="image/*" id="photoSide"><div id="sidePreview"></div></div>
+ </div></div>
+ <div class="section-head"><div><div class="eyebrow">Your milestones</div><h2>12-week overview</h2></div></div><div id="checkinHistory"></div>
+</section>
+<section class="view" id="settings">
+ <div class="section-head"><div><div class="eyebrow">Your daily guide</div><h2>Targets & reminders</h2></div></div>
+ <div class="card">
+  <div class="targetrow"><div><strong>Calories</strong><div class="note">kcal per day</div></div><input class="field" id="calTarget" type="number"></div>
+  <div class="targetrow"><div><strong>Protein</strong><div class="note">grams per day</div></div><input class="field" id="proteinTarget" type="number"></div>
+  <div class="targetrow"><div><strong>Steps</strong><div class="note">daily aim</div></div><input class="field" id="stepsTarget" type="number"></div>
+  <div class="targetrow"><div><strong>Water</strong><div class="note">litres per day</div></div><input class="field" id="waterTarget" type="number" step=".1"></div>
+  <button class="btn" id="saveTargets" style="width:100%;margin-top:12px">Save my targets</button><div id="targetSaved" class="note" style="margin-top:8px"></div>
+ </div>
+ <div class="card"><b>Training reminders</b><ul class="note" style="line-height:1.9;padding-left:18px"><li>Log every working set.</li><li>Aim for progressive overload when reps are controlled.</li><li>Prioritise recovery and 7–9 hours of sleep.</li><li>Keep technique consistent before adding weight.</li></ul></div>
+ <div class="card"><b>Your data</b><p class="note">Your logs are stored in this browser on this device. Export a backup regularly, especially before changing phones or browsers.</p><div class="row"><button class="btn soft" id="exportData">Export backup</button><label class="btn ghost" for="importData">Import backup</label><input id="importData" type="file" accept="application/json" hidden></div><p class="note" id="backupMsg"></p></div>
+</section>
+<footer>RECOMP. · YOUR 12-WEEK JOURNEY · MADE FOR YOU</footer>
+</div>
+<script>
+const workouts=[
+ {name:"LOWER A",sub:"Glute projection & strength",items:[["Smith machine hip thrust","3 × 8–10",3],["Romanian deadlift","3 × 8–10",3],["Bulgarian split squat","2 × 10 / leg",2],["Seated hip abduction","2 × 15–20",2],["Cable glute kickback","2 × 12–15",2]]},
+ {name:"UPPER A",sub:"Back, shoulders & arms",items:[["Lat pulldown","3 × 10–12",3],["Chest-supported row","3 × 10–12",3],["Dumbbell shoulder press","3 × 10",3],["Dumbbell lateral raises","3 × 12–15",3],["Tricep rope pushdown","2 × 12",2],["Dumbbell bicep curls","2 × 12",2]]},
+ {name:"LOWER B",sub:"Glute roundness & hamstrings",items:[["Smith machine hip thrust","3 × 10–12",3],["Glute-biased 45° back extension","2 × 12",2],["Cable glute kickback","2 × 12–15",2],["Seated leg curl","3 × 10–12",3],["Seated hip abduction","2 × 15–20",2]]},
+ {name:"UPPER B",sub:"Back definition & upper-body strength",items:[["Single-arm lat pulldown","3 × 10 / arm",3],["Seated cable row","3 × 10–12",3],["Incline dumbbell press","3 × 10",3],["Cable lateral raises","3 × 12–15",3],["Face pulls","2 × 15",2],["Tricep extensions","2 × 12",2]]}
+];
+const blank=()=>({logs:{},done:{},checkins:{},targets:{calories:1700,protein:130,steps:10000,water:2.5}});
+let data;try{data=JSON.parse(localStorage.getItem("recompData"))||blank()}catch(e){data=blank()}
+function save(){localStorage.setItem("recompData",JSON.stringify(data));renderHeader()}
+let week=1,activeWorkout=0,checkWeek=1;
+const $=id=>document.getElementById(id);
+function logKey(w,wi,ei){return `${w}-${wi}-${ei}`}
+function doneKey(w,wi){return `${w}-${wi}`}
+function initWeeks(){["homeWeek","trainWeek"].forEach(id=>{for(let i=1;i<=12;i++){let o=document.createElement("option");o.value=i;o.textContent=`Week ${i}`;$(id).append(o)}})}
+function renderHeader(){let count=workouts.filter((_,i)=>data.done[doneKey(week,i)]).length;$("headerWeek").textContent=`WEEK ${week} / 12`;$("sessionCount").textContent=`${count}/4`;$("weekCount").textContent=week;$("exerciseCount").textContent=Object.entries(data.logs).filter(([k,v])=>k.startsWith(week+"-")&&v.sets?.some(s=>s.weight||s.reps)).reduce((n,[k,v])=>n+v.sets.filter(s=>s.weight||s.reps).length,0);$("sessionText").textContent=`${count} of 4 complete`;$("weekProgress").style.width=(count/4*100)+"%"}
+function renderHome(){let count=workouts.filter((_,i)=>data.done[doneKey(week,i)]).length;$("homeWorkouts").innerHTML=workouts.map((w,i)=>`<div class="card"><div class="row"><div><div class="eyebrow">${["01","02","03","04"][i]} · ${w.name}</div><b>${w.sub}</b><div class="note">${w.items.length} exercises</div></div><button class="btn small ${data.done[doneKey(week,i)]?"soft":""}" onclick="goTrain(${i})">${data.done[doneKey(week,i)]?"Completed ✓":"Log workout"}</button></div></div>`).join("")}
+function renderTrain(){let w=workouts[activeWorkout];$("workoutTabs").innerHTML=workouts.map((x,i)=>`<button class="workout-tab ${i===activeWorkout?"active":""}" onclick="selectWorkout(${i})"><b>${x.name}</b><span>${x.sub}</span></button>`).join("");$("workoutTitle").textContent=w.name;$("workoutSub").textContent=w.sub;let completed=data.done[doneKey(week,activeWorkout)];$("workoutDone").textContent=completed?"Completed ✓":"In progress";$("exerciseList").innerHTML=w.items.map((it,ei)=>{let key=logKey(week,activeWorkout,ei),entry=data.logs[key]||{sets:[]};let prev=data.logs[logKey(Math.max(1,week-1),activeWorkout,ei)];let sets=Array.from({length:it[2]},(_,s)=>entry.sets?.[s]||{});return `<div class="exercise"><h3>${it[0]}</h3><div class="target">Target: ${it[1]}</div>${prev&&week>1?`<div class="last">Last week: ${prev.sets.map(s=>s.weight?`${s.weight}kg × ${s.reps||"–"}`:"").filter(Boolean).join(" · ")||"No sets logged"}</div>`:""}<div class="setgrid">${sets.map((s,si)=>`<div class="setbox"><label>SET ${si+1} · KG / REPS</label><input type="number" step=".5" placeholder="kg" value="${s.weight||""}" aria-label="Set ${si+1} weight" onchange="updateSet(${activeWorkout},${ei},${si},'weight',this.value)"><input style="margin-top:5px" type="number" placeholder="reps" value="${s.reps||""}" aria-label="Set ${si+1} reps" onchange="updateSet(${activeWorkout},${ei},${si},'reps',this.value)"></div>`).join("")}</div></div>`}).join("")+`<div class="card"><label class="donecheck"><input type="checkbox" ${completed?"checked":""} onchange="toggleDone(${activeWorkout},this.checked)"> Mark ${w.name} as completed</label></div>`}
+function updateSet(wi,ei,si,field,val){let key=logKey(week,wi,ei);if(!data.logs[key])data.logs[key]={sets:[]};if(!data.logs[key].sets[si])data.logs[key].sets[si]={};data.logs[key].sets[si][field]=val;save()}
+function toggleDone(wi,val){data.done[doneKey(week,wi)]=val;save();renderHome();renderTrain()}
+function selectWorkout(i){activeWorkout=i;renderTrain()}
+function goTrain(i){activeWorkout=i;showView("train");renderTrain()}
+function showView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===v));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.view===v));if(v==="progress")loadCheckin();if(v==="settings")loadTargets();window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
+$("homeWeek").onchange=e=>{week=+$("homeWeek").value;$("trainWeek").value=week;renderAll()};
+$("trainWeek").onchange=e=>{week=+$("trainWeek").value;$("homeWeek").value=week;renderAll()};
+function renderAll(){renderHeader();renderHome();renderTrain()}
+function loadCheckin(){let c=data.checkins[checkWeek]||{};["weight","waist","hips","thigh"].forEach(k=>$(k).value=c[k]||"");$("checkSaved").textContent=c.saved?"Saved for week "+checkWeek:"";["front","side"].forEach(k=>{$(k+"Preview").innerHTML=c[k]?`<img src="${c[k]}" alt="${k} progress photo">`:""})}
+$("checkWeek").onchange=e=>{checkWeek=+e.target.value;loadCheckin()};
+$("saveCheckin").onclick=()=>{let c=data.checkins[checkWeek]||{};["weight","waist","hips","thigh"].forEach(k=>c[k]=$(k).value);c.saved=true;data.checkins[checkWeek]=c;save();$("checkSaved").textContent="Check-in saved for week "+checkWeek;renderHistory()};
+["front","side"].forEach(k=>$(k==="front"?"photoFront":"photoSide").onchange=e=>{let f=e.target.files[0];if(!f)return;if(f.size>1800000){alert("Please choose a photo under 1.8MB so it can be saved on your device.");e.target.value="";return}let r=new FileReader();r.onload=()=>{let c=data.checkins[checkWeek]||{};c[k]=r.result;data.checkins[checkWeek]=c;save();loadCheckin()};r.readAsDataURL(f)});
+function renderHistory(){let keys=[1,4,8,12];$("checkinHistory").innerHTML=keys.map(w=>{let c=data.checkins[w]||{};return `<div class="card"><div class="row"><b>Week ${w}</b><span class="muted">${c.saved?"Saved":"Not yet logged"}</span></div><div class="note" style="margin-top:7px">${[["Weight",c.weight,"kg"],["Waist",c.waist,"cm"],["Hips / glutes",c.hips,"cm"],["Thigh",c.thigh,"cm"]].filter(x=>x[1]).map(x=>`${x[0]}: ${x[1]} ${x[2]}`).join(" · ")||"No measurements recorded yet"}</div></div>`}).join("")}
+function loadTargets(){let t=data.targets;$("calTarget").value=t.calories??1700;$("proteinTarget").value=t.protein??130;$("stepsTarget").value=t.steps??10000;$("waterTarget").value=t.water??2.5}
+$("saveTargets").onclick=()=>{data.targets={calories:+$("calTarget").value,protein:+$("proteinTarget").value,steps:+$("stepsTarget").value,water:+$("waterTarget").value};save();$("targetSaved").textContent="Targets saved."};
+$("exportData").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="recomp-backup.json";a.click();URL.revokeObjectURL(a.href);$("backupMsg").textContent="Backup downloaded."};
+$("importData").onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.logs||!d.targets)throw 0;data=d;save();renderAll();loadTargets();renderHistory();$("backupMsg").textContent="Backup restored."}catch(err){$("backupMsg").textContent="That file doesn't look like a RECOMP backup."}};r.readAsText(f)};
+initWeeks();renderAll();loadTargets();renderHistory();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>

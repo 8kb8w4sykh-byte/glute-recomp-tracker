@@ -29,6 +29,10 @@ select,.field{background:#fff;border:1px solid var(--line);border-radius:10px;pa
 .targetrow{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.targetrow:last-child{border:0}.targetrow strong{font-size:14px}.targetrow input{width:95px;text-align:right}.note{font-size:11px;color:var(--muted);line-height:1.5}
 footer{text-align:center;color:#99958e;font-size:10px;padding:18px 0 6px}
 @media(min-width:600px){.app{padding:0 24px}header{margin-left:-24px;margin-right:-24px;padding-left:28px;padding-right:28px}.setgrid{grid-template-columns:repeat(3,1fr)}}
+
+.pb-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.pb-tile{background:#f7f1ec;border-radius:13px;padding:12px}.pb-tile strong{display:block;font-size:19px;color:#79594e}.pb-tile span{font-size:10px;color:var(--muted)}
+.chart-wrap{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;overflow:hidden}.chart-wrap canvas{width:100%;height:190px;display:block}.timer-display{font-size:42px;font-weight:850;letter-spacing:-1px;text-align:center;margin:8px 0;color:#efc9bd}.timer-controls{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}.tip{background:#f7f1ec;border-radius:11px;padding:10px;margin-top:10px;font-size:11px;line-height:1.5;color:#62564f}.achievement{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.achievement:last-child{border:0}.achievement .medal{font-size:22px}
+
 </style>
 </head>
 <body>
@@ -53,6 +57,8 @@ footer{text-align:center;color:#99958e;font-size:10px;padding:18px 0 6px}
   <div class="progressline"><i id="weekProgress"></i></div>
   <div class="note">Tick off each workout when you've completed it. Your progress is saved on this device.</div>
  </div>
+ 
+ <div class="card" id="weeklyRecap"><div class="eyebrow">Your weekly wins</div><h3 style="margin:6px 0 4px">Small steps add up.</h3><div class="note" id="weeklyMessage">Complete your sessions to unlock your weekly recap.</div><div class="pb-grid" style="margin-top:12px"><div class="pb-tile"><strong id="weekSets">0</strong><span>SETS LOGGED THIS WEEK</span></div><div class="pb-tile"><strong id="weekPBs">0</strong><span>PERSONAL BESTS THIS WEEK</span></div></div></div>
  <div class="section-head"><div><div class="eyebrow">The programme</div><h2>Your four sessions</h2></div></div>
  <div id="homeWorkouts"></div>
  <div class="card darkcard"><div class="eyebrow" style="color:#efc9bd">The mission</div><h2 style="margin:7px 0">Build the shelf. Shape the waist.</h2><p class="muted" style="font-size:12px;line-height:1.6;margin:0">Develop your glutes, build a strong back and keep getting stronger. Focus on good reps, steady progression and recovery.</p></div>
@@ -62,10 +68,15 @@ footer{text-align:center;color:#99958e;font-size:10px;padding:18px 0 6px}
  <div class="workout-tabs" id="workoutTabs"></div>
  <div class="card" style="padding:13px"><div class="row"><div><b id="workoutTitle">LOWER A</b><div class="note" id="workoutSub">Glute projection & strength</div></div><span class="eyebrow" id="workoutDone">0/5 done</span></div></div>
  <div class="workout-list" id="exerciseList"></div>
+ 
+ <div class="card darkcard" id="restTimer"><div class="row"><div><div class="eyebrow" style="color:#efc9bd">Between sets</div><b>Rest timer</b></div><select id="timerLength" style="width:105px;background:#292e28;color:white;border-color:#555"><option value="60">60 sec</option><option value="90" selected>90 sec</option><option value="120">120 sec</option></select></div><div class="timer-display" id="timerDisplay">01:30</div><div class="timer-controls"><button class="btn soft small" id="timerStart">Start rest</button><button class="btn ghost small" id="timerPause">Pause</button><button class="btn ghost small" id="timerReset">Reset</button></div></div>
  <p class="note">Enter the weight in kg and reps completed for each set. Example: 40kg and 10, 10, 9 reps. Your entries save automatically.</p>
 </section>
 <section class="view" id="progress">
  <div class="section-head"><div><div class="eyebrow">Beyond the scales</div><h2>Progress check-ins</h2></div></div>
+ 
+ <div class="card"><div class="eyebrow">Strength dashboard</div><h3 style="margin:5px 0 12px">Your lift progression</h3><label class="fieldlabel" for="chartExercise">Choose an exercise</label><select id="chartExercise" style="margin-top:5px"></select><div class="chart-wrap" style="margin-top:12px"><canvas id="strengthChart" width="640" height="240" aria-label="Strength progression chart"></canvas></div><div class="pb-grid" style="margin-top:12px"><div class="pb-tile"><strong id="bestWeight">—</strong><span>HEAVIEST WEIGHT LOGGED</span></div><div class="pb-tile"><strong id="bestReps">—</strong><span>BEST REPS IN ONE SET</span></div></div><div class="note" id="chartHint" style="margin-top:8px">Log your sets to start building your strength history.</div></div>
+ <div class="card"><div class="eyebrow">Personal bests</div><h3 style="margin:5px 0 8px">Your strength wins</h3><div id="pbList" class="note">Your first personal best is waiting to be set.</div></div>
  <div class="card"><p class="note" style="margin-top:0">Record your measurements at the start, then at weeks 4, 8 and 12. Measurements are optional – use what feels useful to you.</p><div class="row"><b>Check-in week</b><select id="checkWeek" class="weekselect"><option value="1">Week 1</option><option value="4">Week 4</option><option value="8">Week 8</option><option value="12">Week 12</option></select></div></div>
  <div class="card"><div class="fields">
   <label>Weight (kg)<input class="field" id="weight" type="number" step=".1" placeholder="e.g. 68.5"></label>
@@ -102,7 +113,7 @@ const workouts=[
 ];
 const blank=()=>({logs:{},done:{},checkins:{},targets:{calories:1700,protein:130,steps:10000,water:2.5}});
 let data;try{data=JSON.parse(localStorage.getItem("recompData"))||blank()}catch(e){data=blank()}
-function save(){localStorage.setItem("recompData",JSON.stringify(data));renderHeader()}
+function save(){localStorage.setItem("recompData",JSON.stringify(data));renderHeader();if(typeof renderWeeklyWins==="function")renderWeeklyWins();if(typeof renderStrength==="function")renderStrength()}
 let week=1,activeWorkout=0,checkWeek=1;
 const $=id=>document.getElementById(id);
 function logKey(w,wi,ei){return `${w}-${wi}-${ei}`}
@@ -110,7 +121,7 @@ function doneKey(w,wi){return `${w}-${wi}`}
 function initWeeks(){["homeWeek","trainWeek"].forEach(id=>{for(let i=1;i<=12;i++){let o=document.createElement("option");o.value=i;o.textContent=`Week ${i}`;$(id).append(o)}})}
 function renderHeader(){let count=workouts.filter((_,i)=>data.done[doneKey(week,i)]).length;$("headerWeek").textContent=`WEEK ${week} / 12`;$("sessionCount").textContent=`${count}/4`;$("weekCount").textContent=week;$("exerciseCount").textContent=Object.entries(data.logs).filter(([k,v])=>k.startsWith(week+"-")&&v.sets?.some(s=>s.weight||s.reps)).reduce((n,[k,v])=>n+v.sets.filter(s=>s.weight||s.reps).length,0);$("sessionText").textContent=`${count} of 4 complete`;$("weekProgress").style.width=(count/4*100)+"%"}
 function renderHome(){let count=workouts.filter((_,i)=>data.done[doneKey(week,i)]).length;$("homeWorkouts").innerHTML=workouts.map((w,i)=>`<div class="card"><div class="row"><div><div class="eyebrow">${["01","02","03","04"][i]} · ${w.name}</div><b>${w.sub}</b><div class="note">${w.items.length} exercises</div></div><button class="btn small ${data.done[doneKey(week,i)]?"soft":""}" onclick="goTrain(${i})">${data.done[doneKey(week,i)]?"Completed ✓":"Log workout"}</button></div></div>`).join("")}
-function renderTrain(){let w=workouts[activeWorkout];$("workoutTabs").innerHTML=workouts.map((x,i)=>`<button class="workout-tab ${i===activeWorkout?"active":""}" onclick="selectWorkout(${i})"><b>${x.name}</b><span>${x.sub}</span></button>`).join("");$("workoutTitle").textContent=w.name;$("workoutSub").textContent=w.sub;let completed=data.done[doneKey(week,activeWorkout)];$("workoutDone").textContent=completed?"Completed ✓":"In progress";$("exerciseList").innerHTML=w.items.map((it,ei)=>{let key=logKey(week,activeWorkout,ei),entry=data.logs[key]||{sets:[]};let prev=data.logs[logKey(Math.max(1,week-1),activeWorkout,ei)];let sets=Array.from({length:it[2]},(_,s)=>entry.sets?.[s]||{});return `<div class="exercise"><h3>${it[0]}</h3><div class="target">Target: ${it[1]}</div>${prev&&week>1?`<div class="last">Last week: ${prev.sets.map(s=>s.weight?`${s.weight}kg × ${s.reps||"–"}`:"").filter(Boolean).join(" · ")||"No sets logged"}</div>`:""}<div class="setgrid">${sets.map((s,si)=>`<div class="setbox"><label>SET ${si+1} · KG / REPS</label><input type="number" step=".5" placeholder="kg" value="${s.weight||""}" aria-label="Set ${si+1} weight" onchange="updateSet(${activeWorkout},${ei},${si},'weight',this.value)"><input style="margin-top:5px" type="number" placeholder="reps" value="${s.reps||""}" aria-label="Set ${si+1} reps" onchange="updateSet(${activeWorkout},${ei},${si},'reps',this.value)"></div>`).join("")}</div></div>`}).join("")+`<div class="card"><label class="donecheck"><input type="checkbox" ${completed?"checked":""} onchange="toggleDone(${activeWorkout},this.checked)"> Mark ${w.name} as completed</label></div>`}
+function renderTrain(){let w=workouts[activeWorkout];$("workoutTabs").innerHTML=workouts.map((x,i)=>`<button class="workout-tab ${i===activeWorkout?"active":""}" onclick="selectWorkout(${i})"><b>${x.name}</b><span>${x.sub}</span></button>`).join("");$("workoutTitle").textContent=w.name;$("workoutSub").textContent=w.sub;let completed=data.done[doneKey(week,activeWorkout)];$("workoutDone").textContent=completed?"Completed ✓":"In progress";$("exerciseList").innerHTML=w.items.map((it,ei)=>{let key=logKey(week,activeWorkout,ei),entry=data.logs[key]||{sets:[]};let prev=data.logs[logKey(Math.max(1,week-1),activeWorkout,ei)];let sets=Array.from({length:it[2]},(_,s)=>entry.sets?.[s]||{});return `<div class="exercise"><h3>${it[0]}</h3><div class="target">Target: ${it[1]}</div><div class="tip"><b>Form focus:</b> ${tips[it[0]]||"Use a controlled tempo, move through a comfortable range and keep each rep consistent."}</div>${prev&&week>1?`<div class="last">Last week: ${prev.sets.map(s=>s.weight?`${s.weight}kg × ${s.reps||"–"}`:"").filter(Boolean).join(" · ")||"No sets logged"}</div>`:""}<div class="setgrid">${sets.map((s,si)=>`<div class="setbox"><label>SET ${si+1} · KG / REPS</label><input type="number" step=".5" placeholder="kg" value="${s.weight||""}" aria-label="Set ${si+1} weight" onchange="updateSet(${activeWorkout},${ei},${si},'weight',this.value)"><input style="margin-top:5px" type="number" placeholder="reps" value="${s.reps||""}" aria-label="Set ${si+1} reps" onchange="updateSet(${activeWorkout},${ei},${si},'reps',this.value)"></div>`).join("")}</div></div>`}).join("")+`<div class="card"><label class="donecheck"><input type="checkbox" ${completed?"checked":""} onchange="toggleDone(${activeWorkout},this.checked)"> Mark ${w.name} as completed</label></div>`}
 function updateSet(wi,ei,si,field,val){let key=logKey(week,wi,ei);if(!data.logs[key])data.logs[key]={sets:[]};if(!data.logs[key].sets[si])data.logs[key].sets[si]={};data.logs[key].sets[si][field]=val;save()}
 function toggleDone(wi,val){data.done[doneKey(week,wi)]=val;save();renderHome();renderTrain()}
 function selectWorkout(i){activeWorkout=i;renderTrain()}
@@ -119,8 +130,8 @@ function showView(v){document.querySelectorAll(".view").forEach(x=>x.classList.t
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
 $("homeWeek").onchange=e=>{week=+$("homeWeek").value;$("trainWeek").value=week;renderAll()};
 $("trainWeek").onchange=e=>{week=+$("trainWeek").value;$("homeWeek").value=week;renderAll()};
-function renderAll(){renderHeader();renderHome();renderTrain()}
-function loadCheckin(){let c=data.checkins[checkWeek]||{};["weight","waist","hips","thigh"].forEach(k=>$(k).value=c[k]||"");$("checkSaved").textContent=c.saved?"Saved for week "+checkWeek:"";["front","side"].forEach(k=>{$(k+"Preview").innerHTML=c[k]?`<img src="${c[k]}" alt="${k} progress photo">`:""})}
+function renderAll(){renderHeader();renderHome();renderTrain();renderWeeklyWins();renderStrength()}
+function loadCheckin(){renderStrength();let c=data.checkins[checkWeek]||{};["weight","waist","hips","thigh"].forEach(k=>$(k).value=c[k]||"");$("checkSaved").textContent=c.saved?"Saved for week "+checkWeek:"";["front","side"].forEach(k=>{$(k+"Preview").innerHTML=c[k]?`<img src="${c[k]}" alt="${k} progress photo">`:""})}
 $("checkWeek").onchange=e=>{checkWeek=+e.target.value;loadCheckin()};
 $("saveCheckin").onclick=()=>{let c=data.checkins[checkWeek]||{};["weight","waist","hips","thigh"].forEach(k=>c[k]=$(k).value);c.saved=true;data.checkins[checkWeek]=c;save();$("checkSaved").textContent="Check-in saved for week "+checkWeek;renderHistory()};
 ["front","side"].forEach(k=>$(k==="front"?"photoFront":"photoSide").onchange=e=>{let f=e.target.files[0];if(!f)return;if(f.size>1800000){alert("Please choose a photo under 1.8MB so it can be saved on your device.");e.target.value="";return}let r=new FileReader();r.onload=()=>{let c=data.checkins[checkWeek]||{};c[k]=r.result;data.checkins[checkWeek]=c;save();loadCheckin()};r.readAsDataURL(f)});
@@ -129,7 +140,41 @@ function loadTargets(){let t=data.targets;$("calTarget").value=t.calories??1700;
 $("saveTargets").onclick=()=>{data.targets={calories:+$("calTarget").value,protein:+$("proteinTarget").value,steps:+$("stepsTarget").value,water:+$("waterTarget").value};save();$("targetSaved").textContent="Targets saved."};
 $("exportData").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="recomp-backup.json";a.click();URL.revokeObjectURL(a.href);$("backupMsg").textContent="Backup downloaded."};
 $("importData").onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.logs||!d.targets)throw 0;data=d;save();renderAll();loadTargets();renderHistory();$("backupMsg").textContent="Backup restored."}catch(err){$("backupMsg").textContent="That file doesn't look like a RECOMP backup."}};r.readAsText(f)};
-initWeeks();renderAll();loadTargets();renderHistory();
+
+const tips={
+"Smith machine hip thrust":"Keep ribs down, chin gently tucked and finish with a glute squeeze. Avoid over-arching your lower back.",
+"Romanian deadlift":"Soften your knees, push hips back and keep the weights close to your legs. Stop when hamstrings limit your range.",
+"Bulgarian split squat":"Use a stable stance, slight forward torso lean and controlled depth. Drive through the whole front foot.",
+"Seated hip abduction":"Stay tall, control the return and pause briefly at the open position. Avoid bouncing.",
+"Cable glute kickback":"Brace your trunk and move from the hip without twisting or arching your back.",
+"Lat pulldown":"Lead elbows down towards your sides; avoid swinging or pulling behind your neck.",
+"Chest-supported row":"Keep chest supported and pull elbows back. Pause briefly without shrugging.",
+"Dumbbell shoulder press":"Brace your core and press smoothly without flaring your ribs.",
+"Dumbbell lateral raises":"Use light, controlled reps and raise in a comfortable arc. Avoid swinging.",
+"Tricep rope pushdown":"Keep elbows close to your sides and separate the rope at the bottom.",
+"Dumbbell bicep curls":"Keep upper arms still and lower slowly; avoid using momentum.",
+"Glute-biased 45° back extension":"Hinge at the hips, keep a neutral spine and finish by squeezing glutes rather than leaning back.",
+"Seated leg curl":"Control both directions and pause in the contracted position.",
+"Single-arm lat pulldown":"Keep torso steady and drive elbow down towards your hip.",
+"Seated cable row":"Sit tall, keep shoulders down and pull towards your lower ribs.",
+"Incline dumbbell press":"Keep shoulder blades supported and lower dumbbells with control.",
+"Cable lateral raises":"Keep tension through the movement and avoid shrugging.",
+"Face pulls":"Pull towards eye level with elbows high; finish by gently rotating hands back.",
+"Tricep extensions":"Keep upper arms steady and move through the elbow joint."
+};
+let timerInterval=null,timerRemaining=90;
+function timerPaint(){let m=Math.floor(timerRemaining/60),s=timerRemaining%60;$("timerDisplay").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")}
+$("timerLength").onchange=()=>{timerRemaining=+$("timerLength").value;timerPaint()};
+$("timerStart").onclick=()=>{if(timerInterval)return;timerInterval=setInterval(()=>{timerRemaining--;timerPaint();if(timerRemaining<=0){clearInterval(timerInterval);timerInterval=null;$("timerDisplay").textContent="DONE!";if(navigator.vibrate)navigator.vibrate([180,80,180]);}},1000)};
+$("timerPause").onclick=()=>{clearInterval(timerInterval);timerInterval=null};
+$("timerReset").onclick=()=>{clearInterval(timerInterval);timerInterval=null;timerRemaining=+$("timerLength").value;timerPaint()};
+function allExerciseNames(){return [...new Set(workouts.flatMap(w=>w.items.map(x=>x[0])))].sort()}
+function strengthRecords(name){let rows=[];for(let w=1;w<=12;w++){for(let wi=0;wi<workouts.length;wi++){for(let ei=0;ei<workouts[wi].items.length;ei++){let it=workouts[wi].items[ei];if(it[0]!==name)continue;let ent=data.logs[logKey(w,wi,ei)];(ent?.sets||[]).forEach(s=>{let wt=Number(s.weight),rp=Number(s.reps);if(wt>0&&rp>0)rows.push({week:w,weight:wt,reps:rp})})}}}return rows}function drawStrength(){let name=$("chartExercise").value,rows=strengthRecords(name),canvas=$("strengthChart"),ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);let pad=42,lo=0,hi=Math.max(10,...rows.map(x=>x.weight))*1.12;ctx.strokeStyle="#e8e0d9";ctx.lineWidth=1;for(let i=0;i<5;i++){let y=pad+(canvas.height-pad*1.4)*i/4;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(canvas.width-12,y);ctx.stroke();ctx.fillStyle="#77776f";ctx.font="11px sans-serif";ctx.fillText((hi*(1-i/4)).toFixed(0),5,y+4)}if(rows.length){let byWeek={};rows.forEach(r=>byWeek[r.week]=Math.max(byWeek[r.week]||0,r.weight));let pts=Object.entries(byWeek).map(([w,v])=>({x:pad+(Number(w)-1)*(canvas.width-pad-20)/11,y:canvas.height-pad-(v/hi)*(canvas.height-pad*1.4),w:Number(w),v}));ctx.strokeStyle="#c58f80";ctx.lineWidth=4;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();pts.forEach(p=>{ctx.fillStyle="#79594e";ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fill();ctx.fillStyle="#77776f";ctx.font="10px sans-serif";ctx.fillText("W"+p.w,p.x-9,canvas.height-12)});$("bestWeight").textContent=Math.max(...rows.map(r=>r.weight))+"kg";$("bestReps").textContent=Math.max(...rows.map(r=>r.reps));$("chartHint").textContent=rows.length+" logged sets across "+new Set(rows.map(r=>r.week)).size+" training weeks."}else{$("bestWeight").textContent="—";$("bestReps").textContent="—";$("chartHint").textContent="Log your sets to start building your strength history."}}
+function renderStrength(){let sel=$("chartExercise"),old=sel.value||"Smith machine hip thrust";sel.innerHTML=allExerciseNames().map(n=>`<option ${n===old?"selected":""}>${n}</option>`).join("");drawStrength();let best=[];allExerciseNames().forEach(n=>{let r=strengthRecords(n);if(r.length)best.push({name:n,weight:Math.max(...r.map(x=>x.weight))})});$("pbList").innerHTML=best.length?best.sort((a,b)=>b.weight-a.weight).map(x=>`<div class="achievement"><span class="medal">🏅</span><div><b>${x.name}</b><div class="note">Best logged working weight: ${x.weight}kg</div></div></div>`).join(""):"Your first personal best is waiting to be set."}
+$("chartExercise").onchange=drawStrength;
+function renderWeeklyWins(){let sets=Object.entries(data.logs).filter(([k,v])=>k.startsWith(week+"-")).reduce((n,[k,v])=>n+(v.sets||[]).filter(s=>Number(s.weight)>0&&Number(s.reps)>0).length,0);let pbs=0;allExerciseNames().forEach(n=>{let records=strengthRecords(n);let maxWeek=Math.max(0,...records.map(r=>r.week));if(maxWeek===week){let max= Math.max(...records.filter(r=>r.week===week).map(r=>r.weight));let prior=records.filter(r=>r.week<week);if(!prior.length||max>Math.max(...prior.map(r=>r.weight)))pbs++}});$("weekSets").textContent=sets;$("weekPBs").textContent=pbs;let done=workouts.filter((_,i)=>data.done[doneKey(week,i)]).length;$("weeklyMessage").textContent=done===4?`All four sessions complete – brilliant consistency. ${pbs?pbs+" new strength best(s) too!":"Keep building, one session at a time."}`:done?`${done} of 4 sessions complete. Every session is a win – keep going.`:"Complete your sessions to unlock your weekly recap."}
+
+initWeeks();renderAll();loadTargets();renderHistory();renderStrength();renderWeeklyWins();timerPaint();
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script>
 </body></html>
